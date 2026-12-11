@@ -1,0 +1,56 @@
+relationship 067d3041-d773-5ecf-99ea-c5a92e34766a
+	fromColumn: Payroll.EmployeeID
+	toColumn: Employees.EmployeeID
+
+relationship febf4adf-0688-5c4c-8785-dba72f46441c
+	fromColumn: Overtime.EmployeeID
+	toColumn: Employees.EmployeeID
+
+relationship 605cd9ee-34f0-5817-8de3-21615cf6bcc9
+	fromColumn: Absence.EmployeeID
+	toColumn: Employees.EmployeeID
+
+relationship ee0958dd-22f4-57ed-9f55-fa1dc724da3d
+	fromColumn: Training.EmployeeID
+	toColumn: Employees.EmployeeID
+
+relationship d13acebd-6a92-52fb-a809-cabff9528877
+	fromColumn: Performance.EmployeeID
+	toColumn: Employees.EmployeeID
+
+relationship b72522a1-1491-58e7-9f89-cca8a077bdb7
+	fromColumn: Employees.DepartmentID
+	toColumn: Departments.DepartmentID
+
+relationship f715a319-d406-54de-a313-95ca3c9fba04
+	fromColumn: Employees.LocationID
+	toColumn: Locations.LocationID
+
+relationship 9fa694a3-5d80-5188-a446-ef34c93d3506
+	fromColumn: Employees.Grade
+	toColumn: 'Job Levels'.Grade
+
+relationship febeeb64-bdfb-55c6-8859-158b9a1681f3
+	fromColumn: Training.CourseID
+	toColumn: Courses.CourseID
+
+relationship 98936923-ff3e-5bd1-9122-29da4901b133
+	fromColumn: Payroll.PayMonth
+	toColumn: 'Date'.'Date'
+
+relationship 8e00ab87-a674-5476-821e-5d3917f2b17d
+	fromColumn: Overtime.OTMonth
+	toColumn: 'Date'.'Date'
+
+relationship 0e4168ac-e255-5c1f-8f64-d0338fa164f1
+	fromColumn: Absence.StartDate
+	toColumn: 'Date'.'Date'
+
+relationship 9247e50a-f8c5-5839-bd34-d2fb1c84c82d
+	fromColumn: Training.SessionDate
+	toColumn: 'Date'.'Date'
+
+relationship 2c47e8cb-4255-5490-8af5-533e2cae7aeb
+	fromColumn: Performance.ReviewDate
+	toColumn: 'Date'.'Date'
+

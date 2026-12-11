@@ -1,0 +1,131 @@
+/// Date dimension (Saudi work week Sun-Thu).
+table 'Date'
+	lineageTag: bf0d183e-de9d-5de1-9424-f6d68f6341c5
+	dataCategory: Time
+
+	column 'Date'
+		dataType: dateTime
+		isKey
+		formatString: yyyy-mm-dd
+		lineageTag: ef09967f-75f0-5188-afeb-a0c9bcc5b840
+		summarizeBy: none
+		sourceColumn: Date
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column Year
+		dataType: int64
+		formatString: 0
+		lineageTag: 6429d67f-7662-5e0b-b1f0-6cd1db837eeb
+		summarizeBy: none
+		sourceColumn: Year
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Month Number'
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: e4a5c8bd-f878-5fe6-a3a5-4b8823f1d9c8
+		summarizeBy: none
+		sourceColumn: Month Number
+
+		annotation SummarizationSetBy = Automatic
+
+	column Month
+		dataType: string
+		lineageTag: 94647fc0-0179-5fe1-aa21-252b0d5b43bc
+		summarizeBy: none
+		sourceColumn: Month
+		sortByColumn: 'Month Number'
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Year Month'
+		dataType: string
+		lineageTag: 3ad587e6-7b22-56e7-9fd8-b6f12c4da151
+		summarizeBy: none
+		sourceColumn: Year Month
+		sortByColumn: 'Year Month Key'
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Year Month Key'
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: 92e0befd-cc61-5c89-9178-8a7cd0ce8c44
+		summarizeBy: none
+		sourceColumn: Year Month Key
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Month Start'
+		dataType: dateTime
+		formatString: mmm yyyy
+		lineageTag: fd5d3203-bc7b-59ff-85bb-c54afc041891
+		summarizeBy: none
+		sourceColumn: Month Start
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column Quarter
+		dataType: string
+		lineageTag: 536f2ace-acf2-5a75-a610-3c680635af29
+		summarizeBy: none
+		sourceColumn: Quarter
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Year Quarter'
+		dataType: string
+		lineageTag: 57cc0a91-fec6-5175-ba79-53d25b6fb162
+		summarizeBy: none
+		sourceColumn: Year Quarter
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Day Name'
+		dataType: string
+		lineageTag: d39ca1ae-bdea-5c10-a255-c6a546e812c8
+		summarizeBy: none
+		sourceColumn: Day Name
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Is Workday'
+		dataType: boolean
+		lineageTag: 7ff3b3d6-778a-5f49-a371-6e5e01f71ee0
+		summarizeBy: none
+		sourceColumn: Is Workday
+
+		annotation SummarizationSetBy = Automatic
+
+	partition 'Date' = m
+		mode: import
+		source =
+				let
+				    StartDate = #date(2022, 1, 1),
+				    EndDate = #date(2025, 12, 31),
+				    Dates = List.Dates(StartDate, Duration.Days(EndDate - StartDate) + 1, #duration(1, 0, 0, 0)),
+				    AsTable = Table.FromList(Dates, Splitter.SplitByNothing(), {"Date"}),
+				    Typed = Table.TransformColumnTypes(AsTable, {{"Date", type date}}),
+				    AddYear = Table.AddColumn(Typed, "Year", each Date.Year([Date]), Int64.Type),
+				    AddMonthNo = Table.AddColumn(AddYear, "Month Number", each Date.Month([Date]), Int64.Type),
+				    AddMonth = Table.AddColumn(AddMonthNo, "Month", each Date.ToText([Date], [Format = "MMM", Culture = "en-US"]), type text),
+				    AddYearMonth = Table.AddColumn(AddMonth, "Year Month", each Date.ToText([Date], [Format = "MMM yyyy", Culture = "en-US"]), type text),
+				    AddYMKey = Table.AddColumn(AddYearMonth, "Year Month Key", each Date.Year([Date]) * 100 + Date.Month([Date]), Int64.Type),
+				    AddMonthStart = Table.AddColumn(AddYMKey, "Month Start", each Date.StartOfMonth([Date]), type date),
+				    AddQuarter = Table.AddColumn(AddMonthStart, "Quarter", each "Q" & Text.From(Date.QuarterOfYear([Date])), type text),
+				    AddYearQuarter = Table.AddColumn(AddQuarter, "Year Quarter", each Text.From(Date.Year([Date])) & " Q" & Text.From(Date.QuarterOfYear([Date])), type text),
+				    AddDayName = Table.AddColumn(AddYearQuarter, "Day Name", each Date.ToText([Date], [Format = "ddd", Culture = "en-US"]), type text),
+				    // Saudi working week: Sunday - Thursday (Friday & Saturday weekend)
+				    AddWorkday = Table.AddColumn(AddDayName, "Is Workday", each Date.DayOfWeek([Date], Day.Sunday) <= 4, type logical)
+				in
+				    AddWorkday
+
+	annotation PBI_ResultType = Table

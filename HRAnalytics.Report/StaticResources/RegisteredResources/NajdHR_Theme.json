@@ -1,0 +1,117 @@
+{
+  "name": "NajdHR_Theme",
+  "dataColors": [
+    "#0F766E",
+    "#C8963E",
+    "#0B3B45",
+    "#9B2C2C",
+    "#2A9D8F",
+    "#E9C46A",
+    "#64748B",
+    "#B45309"
+  ],
+  "foreground": "#1F2A30",
+  "foregroundNeutralSecondary": "#6B7780",
+  "background": "#FFFFFF",
+  "backgroundLight": "#F4F1EA",
+  "tableAccent": "#0B3B45",
+  "good": "#2F7D4F",
+  "neutral": "#C8963E",
+  "bad": "#9B2C2C",
+  "maximum": "#0F766E",
+  "center": "#E9C46A",
+  "minimum": "#9B2C2C",
+  "textClasses": {
+    "title": {
+      "fontFace": "Segoe UI Semibold",
+      "fontSize": 11,
+      "color": "#1F2A30"
+    },
+    "label": {
+      "fontFace": "Segoe UI",
+      "fontSize": 9,
+      "color": "#56636B"
+    },
+    "callout": {
+      "fontFace": "Segoe UI Semibold",
+      "fontSize": 20,
+      "color": "#0B3B45"
+    }
+  },
+  "visualStyles": {
+    "*": {
+      "*": {
+        "background": [
+          {
+            "show": false
+          }
+        ],
+        "border": [
+          {
+            "show": false
+          }
+        ],
+        "dropShadow": [
+          {
+            "show": false
+          }
+        ],
+        "title": [
+          {
+            "show": false
+          }
+        ],
+        "categoryAxis": [
+          {
+            "gridlineShow": false,
+            "labelColor": {
+              "solid": {
+                "color": "#6B7780"
+              }
+            },
+            "fontSize": 8
+          }
+        ],
+        "valueAxis": [
+          {
+            "gridlineColor": {
+              "solid": {
+                "color": "#EEE8DC"
+              }
+            },
+            "labelColor": {
+              "solid": {
+                "color": "#6B7780"
+              }
+            },
+            "fontSize": 8
+          }
+        ],
+        "legend": [
+          {
+            "position": "TopRight",
+            "labelColor": {
+              "solid": {
+                "color": "#56636B"
+              }
+            },
+            "fontSize": 8
+          }
+        ]
+      }
+    },
+    "page": {
+      "*": {
+        "outspace": [
+          {
+            "color": {
+              "solid": {
+                "color": "#072A31"
+              }
+            }
+          }
+        ]
+      }
+    }
+  }
+}

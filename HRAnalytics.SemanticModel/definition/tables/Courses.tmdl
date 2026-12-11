@@ -1,0 +1,87 @@
+/// Training course catalogue.
+table Courses
+	lineageTag: b1c29ad9-3b8a-533a-a548-ece5947a701c
+
+	column CourseID
+		dataType: string
+		isHidden
+		lineageTag: 9b901af0-0ab4-5419-b31f-65a47d001acd
+		summarizeBy: none
+		sourceColumn: CourseID
+
+		annotation SummarizationSetBy = Automatic
+
+	column CourseName
+		dataType: string
+		lineageTag: 7921351b-69ea-5157-b251-0e8928512d3f
+		summarizeBy: none
+		sourceColumn: CourseName
+
+		annotation SummarizationSetBy = Automatic
+
+	column Category
+		dataType: string
+		lineageTag: a7646d15-4837-51d1-bbf1-37b8185d5d62
+		summarizeBy: none
+		sourceColumn: Category
+
+		annotation SummarizationSetBy = Automatic
+
+	column DeliveryType
+		dataType: string
+		lineageTag: c7b9ec8c-23cb-529d-820c-91498662665d
+		summarizeBy: none
+		sourceColumn: DeliveryType
+
+		annotation SummarizationSetBy = Automatic
+
+	column DurationHours
+		dataType: int64
+		formatString: 0
+		lineageTag: bc6538c8-6e88-5994-9b81-21c8ccdacd1f
+		summarizeBy: none
+		sourceColumn: DurationHours
+
+		annotation SummarizationSetBy = Automatic
+
+	column CostPerSeat
+		dataType: double
+		formatString: #,0
+		lineageTag: 1c6bc9f3-141d-54dc-9c42-fea1e6c91e7c
+		summarizeBy: none
+		sourceColumn: CostPerSeat
+
+		annotation SummarizationSetBy = Automatic
+
+	column HRDFEligible
+		dataType: string
+		lineageTag: 07fff3bc-d05f-5d5b-ba19-98c068ed2c32
+		summarizeBy: none
+		sourceColumn: HRDFEligible
+
+		annotation SummarizationSetBy = Automatic
+
+	partition Courses = m
+		mode: import
+		source =
+				let
+				    Source = Csv.Document(File.Contents(Text.TrimEnd(DataFolder, "\") & "\courses.csv"), [Delimiter = ",", Encoding = 65001, QuoteStyle = QuoteStyle.Csv]),
+				    Promoted = Table.PromoteHeaders(Source, [PromoteAllScalars = true]),
+				    // "en-US" culture so ISO dates and decimals parse the same on any regional setting (e.g. ar-SA)
+				    Typed = Table.TransformColumnTypes(
+				      Promoted,
+				      {
+				        {"CourseID", type text},
+				        {"CourseName", type text},
+				        {"Category", type text},
+				        {"DeliveryType", type text},
+				        {"DurationHours", Int64.Type},
+				        {"CostPerSeat", type number},
+				        {"HRDFEligible", type text}
+				      },
+				      "en-US"
+				    )
+				in
+				    Typed
+
+	annotation PBI_ResultType = Table

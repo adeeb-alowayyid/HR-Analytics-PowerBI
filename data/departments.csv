@@ -1,0 +1,12 @@
+DepartmentID,Department,Division
+D01,Production,Operations
+D02,Maintenance,Operations
+D03,Quality,Operations
+D04,Warehouse & Logistics,Operations
+D05,HSE,Operations
+D06,Sales,Commercial
+D07,Procurement,Commercial
+D08,Finance,Support
+D09,Human Resources,Support
+D10,IT,Support
+D11,Engineering,Operations

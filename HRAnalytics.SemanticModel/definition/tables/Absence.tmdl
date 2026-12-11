@@ -1,0 +1,82 @@
+/// Absence / leave events (fact).
+table Absence
+	lineageTag: 76596d5e-40ad-59e4-a7f4-fff7c01f181d
+
+	column AbsenceID
+		dataType: string
+		isHidden
+		lineageTag: 9133aeea-f684-5bc7-be5d-95c5ccbb3e14
+		summarizeBy: none
+		sourceColumn: AbsenceID
+
+		annotation SummarizationSetBy = Automatic
+
+	column EmployeeID
+		dataType: string
+		isHidden
+		lineageTag: b9de9864-daec-591b-84a9-a2d00330b272
+		summarizeBy: none
+		sourceColumn: EmployeeID
+
+		annotation SummarizationSetBy = Automatic
+
+	column StartDate
+		dataType: dateTime
+		isHidden
+		formatString: yyyy-mm-dd
+		lineageTag: d0f9a01d-5067-515e-86a6-200a4be2f5f6
+		summarizeBy: none
+		sourceColumn: StartDate
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column AbsenceType
+		dataType: string
+		lineageTag: c6d9e769-d676-5730-83dd-cc271c3facc5
+		summarizeBy: none
+		sourceColumn: AbsenceType
+
+		annotation SummarizationSetBy = Automatic
+
+	column AbsenceCategory
+		dataType: string
+		lineageTag: a0ae1b1f-aca8-516c-ac07-947cf61f269e
+		summarizeBy: none
+		sourceColumn: AbsenceCategory
+
+		annotation SummarizationSetBy = Automatic
+
+	column Days
+		dataType: int64
+		formatString: 0
+		lineageTag: a0e7d487-ed5b-5703-9162-4b5b01c33121
+		summarizeBy: sum
+		sourceColumn: Days
+
+		annotation SummarizationSetBy = Automatic
+
+	partition Absence = m
+		mode: import
+		source =
+				let
+				    Source = Csv.Document(File.Contents(Text.TrimEnd(DataFolder, "\") & "\absence.csv"), [Delimiter = ",", Encoding = 65001, QuoteStyle = QuoteStyle.Csv]),
+				    Promoted = Table.PromoteHeaders(Source, [PromoteAllScalars = true]),
+				    // "en-US" culture so ISO dates and decimals parse the same on any regional setting (e.g. ar-SA)
+				    Typed = Table.TransformColumnTypes(
+				      Promoted,
+				      {
+				        {"AbsenceID", type text},
+				        {"EmployeeID", type text},
+				        {"StartDate", type date},
+				        {"AbsenceType", type text},
+				        {"AbsenceCategory", type text},
+				        {"Days", Int64.Type}
+				      },
+				      "en-US"
+				    )
+				in
+				    Typed
+
+	annotation PBI_ResultType = Table

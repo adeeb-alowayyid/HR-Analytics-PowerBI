@@ -1,0 +1,8 @@
+Grade,JobLevel,LevelOrder
+G1,Entry,1
+G2,Staff,2
+G3,Senior Staff,3
+G4,Supervisor,4
+G5,Manager,5
+G6,Senior Manager,6
+G7,Executive,7

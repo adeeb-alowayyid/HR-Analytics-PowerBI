@@ -1,0 +1,16 @@
+CourseID,CourseName,Category,DeliveryType,DurationHours,CostPerSeat,HRDFEligible
+C01,Forklift Safety Certification,Safety,External,16,1800,Yes
+C02,Working at Heights,Safety,External,8,950,Yes
+C03,Fire Safety & First Aid,Safety,Internal,8,300,No
+C04,Lean Manufacturing Basics,Technical,External,24,3200,Yes
+C05,PLC Programming,Technical,External,40,6500,Yes
+C06,Preventive Maintenance,Technical,Internal,16,600,No
+C07,ISO 9001 Awareness,Compliance,Internal,6,250,No
+C08,Anti-Bribery & Code of Conduct,Compliance,Online,2,80,No
+C09,Leading Teams (Supervisors),Leadership,External,24,5200,Yes
+C10,Strategic Leadership Program,Leadership,External,40,14500,Yes
+C11,Excel for Business,Digital,Online,12,700,Yes
+C12,Power BI Fundamentals,Digital,External,16,2400,Yes
+C13,SAP S/4HANA End User,Digital,Internal,12,500,No
+C14,Business English,Soft Skills,External,30,2600,Yes
+C15,Customer Service Excellence,Soft Skills,Online,6,350,No

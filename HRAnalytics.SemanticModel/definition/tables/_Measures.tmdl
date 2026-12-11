@@ -1,0 +1,339 @@
+/// Central home for all DAX measures, grouped in display folders.
+table _Measures
+	lineageTag: 366ca681-4f84-5d15-97f5-0e9e219a71dd
+
+	/// Active employees as of the last date in the current filter context.
+	measure Headcount =
+			VAR _AsOf = MAX ( 'Date'[Date] )
+			RETURN
+			    CALCULATE (
+			        COUNTROWS ( Employees ),
+			        Employees[HireDate] <= _AsOf,
+			        OR ( ISBLANK ( Employees[TerminationDate] ), Employees[TerminationDate] > _AsOf )
+			    )
+		formatString: #,0
+		displayFolder: 1. Workforce
+		lineageTag: 610b8895-a572-5e62-98fe-2a8f6833a72a
+
+	/// Headcount at the same point last year.
+	measure 'Headcount PY' = CALCULATE ( [Headcount], DATEADD ( 'Date'[Date], -1, YEAR ) )
+		formatString: #,0
+		displayFolder: 1. Workforce
+		lineageTag: 1f763771-dd0d-5dd4-9c67-5d3ff13774ab
+
+	/// Year-over-year change in headcount.
+	measure 'Headcount YoY %' =
+			VAR _PY = [Headcount PY]
+			RETURN IF ( NOT ISBLANK ( _PY ), DIVIDE ( [Headcount] - _PY, _PY ) )
+		formatString: 0.0%
+		displayFolder: 1. Workforce
+		lineageTag: 86bb459c-3f09-523d-a10a-5369872594ac
+
+	/// Average of month-end headcount across the months in context (denominator for rates).
+	measure 'Avg Headcount' = AVERAGEX ( VALUES ( 'Date'[Year Month Key] ), [Headcount] )
+		formatString: #,0
+		displayFolder: 1. Workforce
+		lineageTag: 51b0354b-3ad5-515b-b247-8c25157562d9
+
+	/// Employees whose hire date falls in the selected period.
+	measure 'New Hires' = CALCULATE ( COUNTROWS ( Employees ), TREATAS ( VALUES ( 'Date'[Date] ), Employees[HireDate] ) )
+		formatString: #,0
+		displayFolder: 1. Workforce
+		lineageTag: aa58dc65-0e54-5fe4-acb4-80d17fdb34b6
+
+	/// New hires minus terminations.
+	measure 'Net Headcount Change' = [New Hires] - [Terminations]
+		formatString: +#,0;-#,0;0
+		displayFolder: 1. Workforce
+		lineageTag: 41b852fe-d32f-57a9-95b9-557862c1549e
+
+	/// Active Saudi employees.
+	measure 'Saudi Headcount' = CALCULATE ( [Headcount], KEEPFILTERS ( Employees[NationalityGroup] = "Saudi" ) )
+		formatString: #,0
+		displayFolder: 1. Workforce
+		lineageTag: 4e972039-9e1c-5b6f-b7c9-7d3e1a8f77b0
+
+	/// Share of Saudi nationals in the active workforce (Nitaqat).
+	measure 'Saudization %' = DIVIDE ( [Saudi Headcount], [Headcount] )
+		formatString: 0.0%
+		displayFolder: 1. Workforce
+		lineageTag: 0ff21603-3df9-59ea-a11c-416a9daa02dd
+
+	/// Illustrative Nitaqat target used as a reference line.
+	measure 'Saudization Target %' = 0.45
+		formatString: 0.0%
+		displayFolder: 1. Workforce
+		lineageTag: 7f70b185-b921-58a6-9acd-1baa2e29a7e2
+
+	/// Share of female employees in the active workforce.
+	measure 'Female %' = DIVIDE ( CALCULATE ( [Headcount], KEEPFILTERS ( Employees[Gender] = "Female" ) ), [Headcount] )
+		formatString: 0.0%
+		displayFolder: 1. Workforce
+		lineageTag: fa1ac477-a888-5fe8-8617-a89f5bdd15e3
+
+	/// Average age of active employees as of the period end.
+	measure 'Avg Age' =
+			VAR _AsOf = MAX ( 'Date'[Date] )
+			RETURN
+			    AVERAGEX (
+			        FILTER (
+			            Employees,
+			            Employees[HireDate] <= _AsOf
+			                && ( ISBLANK ( Employees[TerminationDate] ) || Employees[TerminationDate] > _AsOf )
+			        ),
+			        DATEDIFF ( Employees[BirthDate], _AsOf, DAY ) / 365.25
+			    )
+		formatString: 0.0
+		displayFolder: 1. Workforce
+		lineageTag: ef21b8c9-22b8-5fe9-be73-b751d94c04e1
+
+	/// Average years of service of active employees as of the period end.
+	measure 'Avg Tenure (Yrs)' =
+			VAR _AsOf = MAX ( 'Date'[Date] )
+			RETURN
+			    AVERAGEX (
+			        FILTER (
+			            Employees,
+			            Employees[HireDate] <= _AsOf
+			                && ( ISBLANK ( Employees[TerminationDate] ) || Employees[TerminationDate] > _AsOf )
+			        ),
+			        DATEDIFF ( Employees[HireDate], _AsOf, DAY ) / 365.25
+			    )
+		formatString: 0.0
+		displayFolder: 1. Workforce
+		lineageTag: 495e8aa8-e39b-5c63-b334-f9cb1c03a822
+
+	/// Employees whose termination date falls in the selected period.
+	measure Terminations = CALCULATE ( COUNTROWS ( Employees ), TREATAS ( VALUES ( 'Date'[Date] ), Employees[TerminationDate] ) )
+		formatString: #,0
+		displayFolder: 2. Attrition
+		lineageTag: 65adbc11-375c-5630-a3f7-6cfab08d4419
+
+	/// Resignations.
+	measure 'Voluntary Terminations' = CALCULATE ( [Terminations], KEEPFILTERS ( Employees[ExitType] = "Voluntary" ) )
+		formatString: #,0
+		displayFolder: 2. Attrition
+		lineageTag: 1af55138-2204-51ee-85af-670e3fe4e4ff
+
+	/// Company-initiated exits.
+	measure 'Involuntary Terminations' = CALCULATE ( [Terminations], KEEPFILTERS ( Employees[ExitType] = "Involuntary" ) )
+		formatString: #,0
+		displayFolder: 2. Attrition
+		lineageTag: e5439c6b-e557-501b-9d88-774451c55189
+
+	/// Terminations / average headcount for the selected period.
+	measure 'Turnover Rate %' = DIVIDE ( [Terminations], [Avg Headcount] )
+		formatString: 0.0%
+		displayFolder: 2. Attrition
+		lineageTag: eeb22554-0190-517e-afef-b6f633ef9a4e
+
+	/// Voluntary terminations / average headcount.
+	measure 'Voluntary Turnover %' = DIVIDE ( [Voluntary Terminations], [Avg Headcount] )
+		formatString: 0.0%
+		displayFolder: 2. Attrition
+		lineageTag: 5aed8303-65fd-57b7-a5bb-0a3b35854d91
+
+	/// Turnover scaled to 12 months - comparable across months, quarters and years.
+	measure 'Annualized Turnover %' =
+			VAR _Months = DISTINCTCOUNT ( 'Date'[Year Month Key] )
+			RETURN DIVIDE ( [Terminations], [Avg Headcount] ) * DIVIDE ( 12, _Months )
+		formatString: 0.0%
+		displayFolder: 2. Attrition
+		lineageTag: 91361e3d-f14f-5368-a757-6fc0949adcd6
+
+	/// Turnover rate for the same period last year.
+	measure 'Turnover Rate % PY' = CALCULATE ( [Turnover Rate %], DATEADD ( 'Date'[Date], -1, YEAR ) )
+		formatString: 0.0%
+		displayFolder: 2. Attrition
+		lineageTag: 6ffe931d-d1b9-5bee-a66f-081138bc69d3
+
+	/// Voluntary leavers whose last rating was 4 or 5.
+	measure 'Regretted Leavers' = CALCULATE ( [Voluntary Terminations], KEEPFILTERS ( Employees[LastRating] >= 4 ) )
+		formatString: #,0
+		displayFolder: 2. Attrition
+		lineageTag: 908e1843-9f18-5fc8-86f9-a32444eb20af
+
+	/// Share of all exits that were regretted (high performers resigning).
+	measure 'Regretted Attrition %' = DIVIDE ( [Regretted Leavers], [Terminations] )
+		formatString: 0.0%
+		displayFolder: 2. Attrition
+		lineageTag: f3698110-95d5-50ba-9bd2-c9cb96064e21
+
+	/// Exits within the first year of service.
+	measure 'Early Leavers (<1 Yr)' = CALCULATE ( [Terminations], KEEPFILTERS ( Employees[TenureBand] = "< 1 yr" ) )
+		formatString: #,0
+		displayFolder: 2. Attrition
+		lineageTag: aa973d84-4245-5f52-8d49-7d304ad107c4
+
+	/// Share of exits that happened within the first year.
+	measure 'Early Attrition %' = DIVIDE ( [Early Leavers (<1 Yr)], [Terminations] )
+		formatString: 0.0%
+		displayFolder: 2. Attrition
+		lineageTag: 42236276-92e4-56ff-99be-c42839ce55da
+
+	/// Sick, emergency and unexcused absence days.
+	measure 'Unplanned Absence Days' = CALCULATE ( SUM ( Absence[Days] ), KEEPFILTERS ( Absence[AbsenceCategory] = "Unplanned" ) )
+		formatString: #,0
+		displayFolder: 3. Absence
+		lineageTag: f1a0d77b-dec5-5690-9e73-d0442edb318a
+
+	/// All absence and leave days (planned + unplanned).
+	measure 'Total Leave Days' = SUM ( Absence[Days] )
+		formatString: #,0
+		displayFolder: 3. Absence
+		lineageTag: 94445c49-dc26-5d17-a152-30e9b20b6b0d
+
+	/// Number of unplanned absence spells.
+	measure 'Absence Occurrences' = CALCULATE ( COUNTROWS ( Absence ), KEEPFILTERS ( Absence[AbsenceCategory] = "Unplanned" ) )
+		formatString: #,0
+		displayFolder: 3. Absence
+		lineageTag: 561156bd-f8a6-5a98-a2e5-0be96a78c7fb
+
+	/// Working days (Sun-Thu) in the selected period.
+	measure Workdays = CALCULATE ( COUNTROWS ( 'Date' ), 'Date'[Is Workday] = TRUE () )
+		formatString: #,0
+		displayFolder: 3. Absence
+		lineageTag: d77f487e-7037-57ef-b095-fe310625e4a3
+
+	/// Unplanned absence days / (average headcount x workdays).
+	measure 'Absence Rate %' = DIVIDE ( [Unplanned Absence Days], [Avg Headcount] * [Workdays] )
+		formatString: 0.00%
+		displayFolder: 3. Absence
+		lineageTag: df8ed101-ab6a-5127-968e-6dbdb45e4df0
+
+	/// Unplanned absence days per average employee.
+	measure 'Absence Days per Employee' = DIVIDE ( [Unplanned Absence Days], [Avg Headcount] )
+		formatString: 0.0
+		displayFolder: 3. Absence
+		lineageTag: ad2d2512-18ad-5dc9-807d-3ef38ab63869
+
+	/// Gross pay (basic + housing + transport) in SAR.
+	measure 'Payroll Cost' = SUM ( Payroll[GrossPay] )
+		formatString: #,0
+		displayFolder: 4. Compensation & Overtime
+		lineageTag: d5d41060-60a8-5a83-b70b-045bcaf29e21
+
+	/// Employer social-insurance contributions in SAR.
+	measure 'GOSI Employer Cost' = SUM ( Payroll[GOSIEmployerCost] )
+		formatString: #,0
+		displayFolder: 4. Compensation & Overtime
+		lineageTag: 3b37c219-699e-5a79-8b92-7991a99a48b8
+
+	/// Overtime hours worked.
+	measure 'OT Hours' = SUM ( Overtime[OTHours] )
+		formatString: #,0
+		displayFolder: 4. Compensation & Overtime
+		lineageTag: bf840d73-58c6-574b-8f46-9313b71f4a8c
+
+	/// Overtime cost in SAR (hourly basic wage + 50%, per Saudi Labour Law).
+	measure 'OT Cost' = SUM ( Overtime[OTCost] )
+		formatString: #,0
+		displayFolder: 4. Compensation & Overtime
+		lineageTag: 8f03a15d-9716-51f1-a225-6def4288c143
+
+	/// Overtime cost as a share of gross payroll.
+	measure 'OT % of Payroll' = DIVIDE ( [OT Cost], [Payroll Cost] )
+		formatString: 0.0%
+		displayFolder: 4. Compensation & Overtime
+		lineageTag: 836c7294-fd33-513d-88e8-69d344e7161d
+
+	/// Overtime hours per average employee.
+	measure 'OT Hours per Employee' = DIVIDE ( [OT Hours], [Avg Headcount] )
+		formatString: 0.0
+		displayFolder: 4. Compensation & Overtime
+		lineageTag: e04d01af-3695-5e02-b23e-535f7fd90117
+
+	/// Payroll + GOSI + overtime in SAR.
+	measure 'Total Workforce Cost' = [Payroll Cost] + [GOSI Employer Cost] + [OT Cost]
+		formatString: #,0
+		displayFolder: 4. Compensation & Overtime
+		lineageTag: b46c9c3e-d144-5155-b1a4-963f26d418a9
+
+	/// Average gross pay per employee-month in SAR.
+	measure 'Avg Monthly Gross Pay' = DIVIDE ( [Payroll Cost], COUNTROWS ( Payroll ) )
+		formatString: #,0
+		displayFolder: 4. Compensation & Overtime
+		lineageTag: 46528309-7afd-5e5e-a418-9541c6fc2990
+
+	/// Training hours attended.
+	measure 'Training Hours' = SUM ( Training[HoursAttended] )
+		formatString: #,0
+		displayFolder: 5. Training
+		lineageTag: b6497e4f-9130-5b43-9b58-daab2dee571e
+
+	/// Training spend in SAR.
+	measure 'Training Cost' = SUM ( Training[Cost] )
+		formatString: #,0
+		displayFolder: 5. Training
+		lineageTag: 748cbe89-5695-530e-b66f-7127cbb3a35b
+
+	/// Training spend on HRDF-eligible courses (potential subsidy claims).
+	measure 'HRDF Eligible Cost' = CALCULATE ( [Training Cost], KEEPFILTERS ( Courses[HRDFEligible] = "Yes" ) )
+		formatString: #,0
+		displayFolder: 5. Training
+		lineageTag: fd786a3f-b74b-52f8-af8a-841952727cab
+
+	/// Training hours per average employee.
+	measure 'Training Hours per Employee' = DIVIDE ( [Training Hours], [Avg Headcount] )
+		formatString: 0.0
+		displayFolder: 5. Training
+		lineageTag: 2d80937b-4b21-5a2d-aa96-b2e1c05f48a3
+
+	/// Distinct employees who completed at least one course.
+	measure 'Employees Trained' = CALCULATE ( DISTINCTCOUNT ( Training[EmployeeID] ), KEEPFILTERS ( Training[Status] = "Completed" ) )
+		formatString: #,0
+		displayFolder: 5. Training
+		lineageTag: f0ad23f2-fe11-5985-bb1a-7a2f580f6438
+
+	/// Completed enrolments / all enrolments.
+	measure 'Completion Rate %' =
+			DIVIDE (
+			    CALCULATE ( COUNTROWS ( Training ), KEEPFILTERS ( Training[Status] = "Completed" ) ),
+			    COUNTROWS ( Training )
+			)
+		formatString: 0.0%
+		displayFolder: 5. Training
+		lineageTag: 90c3c852-3f9b-5b8e-ae4b-fc1102486a3b
+
+	/// Number of performance reviews.
+	measure Reviews = COUNTROWS ( Performance )
+		formatString: #,0
+		displayFolder: 6. Performance
+		lineageTag: 630db789-dc24-546d-802c-960efe7fd9ba
+
+	/// Average performance rating (1-5).
+	measure 'Avg Rating' = AVERAGE ( Performance[Rating] )
+		formatString: 0.00
+		displayFolder: 6. Performance
+		lineageTag: 9bd64b8f-7473-590e-8bc1-ce456f5f60d5
+
+	/// Share of reviews rated 4 or 5.
+	measure 'High Performers %' = DIVIDE ( CALCULATE ( [Reviews], KEEPFILTERS ( Performance[Rating] >= 4 ) ), [Reviews] )
+		formatString: 0.0%
+		displayFolder: 6. Performance
+		lineageTag: cf62ea5d-63f4-5225-923c-6e71f4efe0f1
+
+	/// Share of reviews rated 1 or 2.
+	measure 'Low Performers %' = DIVIDE ( CALCULATE ( [Reviews], KEEPFILTERS ( Performance[Rating] <= 2 ) ), [Reviews] )
+		formatString: 0.0%
+		displayFolder: 6. Performance
+		lineageTag: 036f8c43-a25a-55f3-bb41-ca7c4c761688
+
+	column Placeholder
+		dataType: string
+		isHidden
+		lineageTag: 71ee1042-c7d5-5ec0-98b2-4527169e8d86
+		summarizeBy: none
+		sourceColumn: Placeholder
+
+		annotation SummarizationSetBy = Automatic
+
+	partition _Measures = m
+		mode: import
+		source =
+				let
+				    Source = #table(type table [Placeholder = text], {})
+				in
+				    Source
+
+	annotation PBI_ResultType = Table

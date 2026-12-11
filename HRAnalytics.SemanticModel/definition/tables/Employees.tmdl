@@ -1,0 +1,288 @@
+/// Employee master (one row per employee, incl. leavers).
+table Employees
+	lineageTag: 00e54ff9-74b8-515e-9362-482b0c001d38
+
+	column EmployeeID
+		dataType: string
+		lineageTag: a2aad2e9-1dc4-5357-aafd-5451a39fa48b
+		summarizeBy: none
+		sourceColumn: EmployeeID
+
+		annotation SummarizationSetBy = Automatic
+
+	column FullName
+		dataType: string
+		lineageTag: c3bef94b-8335-5c96-b4d3-5a75a459a2c6
+		summarizeBy: none
+		sourceColumn: FullName
+
+		annotation SummarizationSetBy = Automatic
+
+	column Gender
+		dataType: string
+		lineageTag: 525f8ab0-cbe2-5936-a99e-176098795402
+		summarizeBy: none
+		sourceColumn: Gender
+
+		annotation SummarizationSetBy = Automatic
+
+	column Nationality
+		dataType: string
+		lineageTag: adc88791-7cb9-57e2-8887-d7d8cc1d4f52
+		summarizeBy: none
+		sourceColumn: Nationality
+
+		annotation SummarizationSetBy = Automatic
+
+	column NationalityGroup
+		dataType: string
+		lineageTag: 15052f0d-f3e3-5ffd-b306-dc8d1feff59b
+		summarizeBy: none
+		sourceColumn: NationalityGroup
+
+		annotation SummarizationSetBy = Automatic
+
+	column BirthDate
+		dataType: dateTime
+		formatString: yyyy-mm-dd
+		lineageTag: d3a93c7e-d721-520c-bcd2-03030fc3f58f
+		summarizeBy: none
+		sourceColumn: BirthDate
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column Age
+		dataType: int64
+		formatString: 0
+		lineageTag: 5b1ba2a6-a11b-51e5-ad43-26ae30611ef3
+		summarizeBy: none
+		sourceColumn: Age
+
+		annotation SummarizationSetBy = Automatic
+
+	column AgeBand
+		dataType: string
+		lineageTag: b315004d-45b2-56a5-b6a0-b5b89a9109b4
+		summarizeBy: none
+		sourceColumn: AgeBand
+		sortByColumn: AgeBandOrder
+
+		annotation SummarizationSetBy = Automatic
+
+	column HireDate
+		dataType: dateTime
+		formatString: yyyy-mm-dd
+		lineageTag: 876d8bc0-1337-55a6-ad32-687f59472de0
+		summarizeBy: none
+		sourceColumn: HireDate
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column TerminationDate
+		dataType: dateTime
+		formatString: yyyy-mm-dd
+		lineageTag: 4091e023-0467-5bd7-ae4b-0c3e7a73d614
+		summarizeBy: none
+		sourceColumn: TerminationDate
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column Status
+		dataType: string
+		lineageTag: e11d2408-5bf5-5589-883b-7bc5c5557f27
+		summarizeBy: none
+		sourceColumn: Status
+
+		annotation SummarizationSetBy = Automatic
+
+	column ExitType
+		dataType: string
+		lineageTag: 6948f7fc-7ecb-5759-b51c-dd288c19c7fb
+		summarizeBy: none
+		sourceColumn: ExitType
+
+		annotation SummarizationSetBy = Automatic
+
+	column ExitReason
+		dataType: string
+		lineageTag: f0cd7f39-52a4-5987-b40d-5b7766025100
+		summarizeBy: none
+		sourceColumn: ExitReason
+
+		annotation SummarizationSetBy = Automatic
+
+	column TenureYears
+		dataType: double
+		lineageTag: 4eb846c8-3294-596a-a7aa-c4a2b5cfeef6
+		summarizeBy: none
+		sourceColumn: TenureYears
+
+		annotation SummarizationSetBy = Automatic
+
+	column TenureBand
+		dataType: string
+		lineageTag: 99be2fc8-4512-59c6-9246-42ab0215dc90
+		summarizeBy: none
+		sourceColumn: TenureBand
+		sortByColumn: TenureBandOrder
+
+		annotation SummarizationSetBy = Automatic
+
+	column DepartmentID
+		dataType: string
+		isHidden
+		lineageTag: 4a3144f1-e2db-55ae-811a-cb2a621b0146
+		summarizeBy: none
+		sourceColumn: DepartmentID
+
+		annotation SummarizationSetBy = Automatic
+
+	column LocationID
+		dataType: string
+		isHidden
+		lineageTag: 1a9963b9-95cb-592f-b493-a4feca8048d0
+		summarizeBy: none
+		sourceColumn: LocationID
+
+		annotation SummarizationSetBy = Automatic
+
+	column Grade
+		dataType: string
+		lineageTag: 4f4fa7ad-bc6d-5607-9ff4-d3d8aa4fdc05
+		summarizeBy: none
+		sourceColumn: Grade
+
+		annotation SummarizationSetBy = Automatic
+
+	column JobTitle
+		dataType: string
+		lineageTag: e31176f9-7b68-52be-a7ee-81808c27a105
+		summarizeBy: none
+		sourceColumn: JobTitle
+
+		annotation SummarizationSetBy = Automatic
+
+	column Education
+		dataType: string
+		lineageTag: 397785dc-fd94-51d0-8bbb-27d33ee6ecaf
+		summarizeBy: none
+		sourceColumn: Education
+
+		annotation SummarizationSetBy = Automatic
+
+	column EmploymentType
+		dataType: string
+		lineageTag: f2c11852-1ca4-5e9b-b158-c29bccee397d
+		summarizeBy: none
+		sourceColumn: EmploymentType
+
+		annotation SummarizationSetBy = Automatic
+
+	column BasicSalary
+		dataType: double
+		formatString: #,0
+		lineageTag: ae91f4fb-afcc-53e5-bc07-3ee1062fe953
+		summarizeBy: none
+		sourceColumn: BasicSalary
+
+		annotation SummarizationSetBy = Automatic
+
+	column HousingAllowance
+		dataType: double
+		formatString: #,0
+		lineageTag: 164e1af1-09d3-5230-9aef-25418bb227ee
+		summarizeBy: none
+		sourceColumn: HousingAllowance
+
+		annotation SummarizationSetBy = Automatic
+
+	column TransportAllowance
+		dataType: double
+		formatString: #,0
+		lineageTag: 759d419e-c084-5395-b255-acb6cc1a33a6
+		summarizeBy: none
+		sourceColumn: TransportAllowance
+
+		annotation SummarizationSetBy = Automatic
+
+	column LastRating
+		dataType: int64
+		formatString: 0
+		lineageTag: ff2c5370-67d0-54a6-9f5a-6a6401cee98b
+		summarizeBy: none
+		sourceColumn: LastRating
+
+		annotation SummarizationSetBy = Automatic
+
+	column AgeBandOrder
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: 3c25b053-f54a-58a8-88c0-da82725cab2d
+		summarizeBy: none
+		sourceColumn: AgeBandOrder
+
+		annotation SummarizationSetBy = Automatic
+
+	column TenureBandOrder
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: 845b21a3-7405-546f-9cf2-c88e34edf49a
+		summarizeBy: none
+		sourceColumn: TenureBandOrder
+
+		annotation SummarizationSetBy = Automatic
+
+	partition Employees = m
+		mode: import
+		source =
+				let
+				    Source = Csv.Document(File.Contents(Text.TrimEnd(DataFolder, "\") & "\employees.csv"), [Delimiter = ",", Encoding = 65001, QuoteStyle = QuoteStyle.Csv]),
+				    Promoted = Table.PromoteHeaders(Source, [PromoteAllScalars = true]),
+				    // empty strings -> null so optional dates/numbers convert cleanly
+				    BlankToNull = Table.ReplaceValue(Promoted, "", null, Replacer.ReplaceValue, {"TerminationDate", "ExitType", "ExitReason", "LastRating"}),
+				    // "en-US" culture so ISO dates and decimals parse the same on any regional setting (e.g. ar-SA)
+				    Typed = Table.TransformColumnTypes(
+				      BlankToNull,
+				      {
+				        {"EmployeeID", type text},
+				        {"FullName", type text},
+				        {"Gender", type text},
+				        {"Nationality", type text},
+				        {"NationalityGroup", type text},
+				        {"BirthDate", type date},
+				        {"Age", Int64.Type},
+				        {"AgeBand", type text},
+				        {"HireDate", type date},
+				        {"TerminationDate", type date},
+				        {"Status", type text},
+				        {"ExitType", type text},
+				        {"ExitReason", type text},
+				        {"TenureYears", type number},
+				        {"TenureBand", type text},
+				        {"DepartmentID", type text},
+				        {"LocationID", type text},
+				        {"Grade", type text},
+				        {"JobTitle", type text},
+				        {"Education", type text},
+				        {"EmploymentType", type text},
+				        {"BasicSalary", type number},
+				        {"HousingAllowance", type number},
+				        {"TransportAllowance", type number},
+				        {"LastRating", Int64.Type}
+				      },
+				      "en-US"
+				    ),
+				    AgeOrder = Table.AddColumn(Typed, "AgeBandOrder", each List.PositionOf({"< 25", "25-34", "35-44", "45-54", "55+"}, [AgeBand]), Int64.Type),
+				    TenureOrder = Table.AddColumn(AgeOrder, "TenureBandOrder", each List.PositionOf({"< 1 yr", "1-3 yrs", "3-5 yrs", "5-10 yrs", "10+ yrs"}, [TenureBand]), Int64.Type)
+				in
+				    TenureOrder
+
+	annotation PBI_ResultType = Table

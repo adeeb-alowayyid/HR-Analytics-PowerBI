@@ -1,0 +1,7 @@
+# Power BI Project local files (never commit)
+**/.pbi/localSettings.json
+**/.pbi/cache.abf
+**/.pbi/unappliedChanges.json
+*.pbix.bak
+__pycache__/
+.DS_Store

@@ -1,0 +1,52 @@
+/// Grade / job level dimension.
+table 'Job Levels'
+	lineageTag: 202f0afb-834a-5475-994e-abf1c90f9e3b
+
+	column Grade
+		dataType: string
+		isHidden
+		lineageTag: c54efef1-275b-53ee-9e11-b48272744547
+		summarizeBy: none
+		sourceColumn: Grade
+
+		annotation SummarizationSetBy = Automatic
+
+	column JobLevel
+		dataType: string
+		lineageTag: ea0b49c4-eb63-5d99-8b06-bf8db155a7c7
+		summarizeBy: none
+		sourceColumn: JobLevel
+		sortByColumn: LevelOrder
+
+		annotation SummarizationSetBy = Automatic
+
+	column LevelOrder
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: 12e661ea-c5d4-5b80-a255-c8f1b0d99f7b
+		summarizeBy: none
+		sourceColumn: LevelOrder
+
+		annotation SummarizationSetBy = Automatic
+
+	partition 'Job Levels' = m
+		mode: import
+		source =
+				let
+				    Source = Csv.Document(File.Contents(Text.TrimEnd(DataFolder, "\") & "\job_levels.csv"), [Delimiter = ",", Encoding = 65001, QuoteStyle = QuoteStyle.Csv]),
+				    Promoted = Table.PromoteHeaders(Source, [PromoteAllScalars = true]),
+				    // "en-US" culture so ISO dates and decimals parse the same on any regional setting (e.g. ar-SA)
+				    Typed = Table.TransformColumnTypes(
+				      Promoted,
+				      {
+				        {"Grade", type text},
+				        {"JobLevel", type text},
+				        {"LevelOrder", Int64.Type}
+				      },
+				      "en-US"
+				    )
+				in
+				    Typed
+
+	annotation PBI_ResultType = Table

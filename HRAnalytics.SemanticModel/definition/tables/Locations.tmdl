@@ -1,0 +1,59 @@
+/// Work locations / sites.
+table Locations
+	lineageTag: 63f09092-98b0-5787-a28d-76d17c8ef2c3
+
+	column LocationID
+		dataType: string
+		isHidden
+		lineageTag: 7f70f343-bcc1-5efa-acda-2bebd0f87a8c
+		summarizeBy: none
+		sourceColumn: LocationID
+
+		annotation SummarizationSetBy = Automatic
+
+	column Site
+		dataType: string
+		lineageTag: 7f4420b7-4c7c-5ff8-b504-3efee48b4ec4
+		summarizeBy: none
+		sourceColumn: Site
+
+		annotation SummarizationSetBy = Automatic
+
+	column City
+		dataType: string
+		dataCategory: City
+		lineageTag: 1340f4e1-966c-543c-bf0c-703efd49b803
+		summarizeBy: none
+		sourceColumn: City
+
+		annotation SummarizationSetBy = Automatic
+
+	column Region
+		dataType: string
+		lineageTag: c035b6c7-f3a2-5361-8c52-dd6e2d60c2df
+		summarizeBy: none
+		sourceColumn: Region
+
+		annotation SummarizationSetBy = Automatic
+
+	partition Locations = m
+		mode: import
+		source =
+				let
+				    Source = Csv.Document(File.Contents(Text.TrimEnd(DataFolder, "\") & "\locations.csv"), [Delimiter = ",", Encoding = 65001, QuoteStyle = QuoteStyle.Csv]),
+				    Promoted = Table.PromoteHeaders(Source, [PromoteAllScalars = true]),
+				    // "en-US" culture so ISO dates and decimals parse the same on any regional setting (e.g. ar-SA)
+				    Typed = Table.TransformColumnTypes(
+				      Promoted,
+				      {
+				        {"LocationID", type text},
+				        {"Site", type text},
+				        {"City", type text},
+				        {"Region", type text}
+				      },
+				      "en-US"
+				    )
+				in
+				    Typed
+
+	annotation PBI_ResultType = Table
